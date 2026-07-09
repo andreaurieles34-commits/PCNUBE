@@ -1,0 +1,28 @@
+echo "=== PC en la Nube con GitHub Codespaces ==="
+echo "Elige una opción:"
+echo "1) Escritorio Linux (XFCE) - Ligero y rápido"
+echo "2) Windows 10/11 - Experiencia completa (requiere más recursos)"
+read -p "Opción [1-2]: " OPTION
+
+case $OPTION in
+  1)
+    echo "Instalando entorno Linux XFCE..."
+    sudo apt update && sudo apt install -y xfce4 xfce4-goodies novnc websockify
+    vncserver :1 -geometry 1280x720 -depth 24
+    websockify -D --web=/usr/share/novnc/ --cert=$HOME/novnc.pem 6081 localhost:5901
+    echo "✅ Escritorio Linux listo. Accede en: https://$(hostname)-6081.app.github.dev"
+    ;;
+  2)
+    echo "Instalando Windows 10/11 en Docker (requiere ~10GB espacio)..."
+    sudo mkdir -p /tmp/docker-data
+    echo '{"data-root":"/tmp/docker-data"}' | sudo tee /etc/docker/daemon.json
+    sudo systemctl restart docker
+    docker run -d --name windows -e VERSION="10" -e RAM_SIZE="8G" -e CPU_CORES="4" -p 8006:8006 -p 3389:3389 dockurr/windows
+    echo "✅ Windows iniciando. Espera 5-10 min para descargar la imagen."
+    echo "Accede en: https://$(hostname)-8006.app.github.dev (VNC)"
+    echo "O usa RDP en localhost:3389"
+    ;;
+  *)
+    echo "Opción inválida."
+    ;;
+esac
